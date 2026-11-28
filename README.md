@@ -13,7 +13,7 @@ restore USB saves to the console.
 [Install](#install) &middot;
 [Features and controls](#garlic-save-companion) &middot;
 [Build from source](#quick-start) &middot;
-[Download release 01.000.010](https://github.com/earthonion/garlic-save-companion/releases/tag/01.000.010)
+[Download release 01.000.011](https://github.com/earthonion/garlic-save-companion/releases/tag/01.000.011)
 
 </div>
 
@@ -24,7 +24,7 @@ listening on TCP port 9021. Garlic SaveMgr is included; no separate payload
 download is needed.
 
 1. Download `PPSA99137.zip` from the
-   [01.000.010 release](https://github.com/earthonion/garlic-save-companion/releases/tag/01.000.010).
+   [01.000.011 release](https://github.com/earthonion/garlic-save-companion/releases/tag/01.000.011).
 2. Extract the ZIP and copy its `PPSA99137` folder into `/data/homebrew/` on
    the PS5, so the executable is `/data/homebrew/PPSA99137/eboot.bin`.
 3. Open **Garlic Save Companion**. It sends the bundled Garlic SaveMgr payload
