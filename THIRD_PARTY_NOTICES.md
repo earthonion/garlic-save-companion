@@ -33,11 +33,12 @@ project adds.
 
 ## Garlic SaveMgr
 
-`strings/payloads/garlic-savemgr.elf` is an unmodified build of
-[earthonion/garlic-savemgr](https://git.etawen.dev/earthonion/garlic-savemgr),
-source revision `7d0dc57cf5fb5b72a31059414f0dea3ae6866b9d`, by earthonion.
+`strings/payloads/garlic-savemgr.elf` is the unmodified official **v2.0.2**
+GitHub release of
+[earthonion/garlic-savemgr](https://github.com/earthonion/garlic-savemgr/releases/tag/v2.0.2),
+source revision `59abc82f7d4ad132e8b2c9e52f200c1e826f823a`, by earthonion.
 The upstream source tree does not contain a separate license file. Its SHA-256
-is `15e4a9099e0e9b1d68644aa0ed25614bca891bad90266d643af34fcfe56cb714`.
+is `b1d8c2b4f8f3f97273a774e4efeda32273ede6217de1be171c816224b98ac277`.
 The payload runs as Garlic's service; the native companion talks to its REST
 API. Garlic's own dependencies and notices are in its source tree.
 

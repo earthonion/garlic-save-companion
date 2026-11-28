@@ -281,5 +281,5 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --generate-notes \
-              --title "ps5-homebrew-ui $VERSION"
+              --title "Garlic Save Companion $VERSION"
           fi

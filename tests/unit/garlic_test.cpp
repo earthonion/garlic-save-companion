@@ -292,7 +292,7 @@ TEST(Startup, RetriesUntilPayloadIsAcceptedOnce)
     std::vector<std::uint8_t> sent_bytes;
     const Result result = run_startup(payload_hooks(sends, sent_bytes, now, 2));
     EXPECT_EQ(sends, 3);
-    EXPECT_EQ(sent_bytes.size(), 1723656U);
+    EXPECT_EQ(sent_bytes.size(), 1866856U);
     EXPECT_EQ(result.error, "Garlic was sent, but its API did not start on port 8082");
     std::string error;
     EXPECT_TRUE(valid_elf(sent_bytes, &error));

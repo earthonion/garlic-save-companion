@@ -11,9 +11,12 @@ A reference for building console-grade user interfaces for PS5 homebrew with
 OpenGL 4.6, and one native app. This checkout configures that app as **Garlic
 Save Companion**: only `concepts::make_garlic` is registered. Its UI is in
 `src/concepts/garlic.cpp`; its REST client and worker are in `src/garlic/`.
+PS5 networking and its pool are initialized before the first Garlic API request.
 The payload at `strings/payloads/garlic-savemgr.elf` is sent to localhost 9021
 only when the Garlic API on localhost 8082 is not healthy, with bounded loader
-retries and no duplicate delivery. The README documents
+retries and no duplicate delivery. The bundled payload is the unmodified
+official Garlic SaveMgr v2.0.2 GitHub release; its source revision and SHA-256
+are recorded in the README and third-party notices. The README documents
 controller actions, mount ownership and USB-only operations; there are no cloud
 backup actions in this app. USB exports use only the existing payload APIs:
 decrypted single-save, encrypted whole-title and decrypted whole-title.

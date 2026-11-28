@@ -1,29 +1,49 @@
 <div align="center">
 
-# ps5-homebrew-ui
+# Garlic Save Companion
 
-**Console-grade user interfaces for PS5 homebrew, drawn with OpenGL.**
+**Native PS5 save backup and restore, designed for a controller.**
 
-A small rendering, motion and sound kit, a themeable widget set, and one
-native app that holds a gallery of complete, working UI designs.
-Press **L1** / **R1** to switch between them.
+A standalone PS5 app powered by Garlic SaveMgr. Browse your titles and their
+saves, switch accounts, export encrypted or decrypted backups to USB, and
+restore USB saves to the console.
 
-<img src="docs/media/switcher.webp" width="860" alt="L1 and R1 cycling through every design in the app">
+<img src="sce_sys/icon0.png" width="256" alt="Garlic Save Companion icon">
 
-<!-- BEGIN:counts -->
-**21 designs** &middot; **30 themes** &middot; **99 reusable components**
-<!-- END:counts -->
-&middot; **67 sound effects** in two sets &middot; **one OpenGL 4.6 shader** behind all of it
-
-[Designs](docs/DESIGNS.md) &middot;
-[Themes](docs/THEMES.md) &middot;
-[Components](docs/COMPONENTS.md) &middot;
-[The craft](docs/CRAFT.md) &middot;
-[Kit reference](docs/KIT.md) &middot;
-[Build a design](docs/BUILDING_A_DESIGN.md) &middot;
-[For AI agents](AGENTS.md)
+[Install](#install) &middot;
+[Features and controls](#garlic-save-companion) &middot;
+[Build from source](#quick-start) &middot;
+[Download release 01.000.010](https://github.com/earthonion/garlic-save-companion/releases/tag/01.000.010)
 
 </div>
+
+## Install
+
+You need a modified PS5 with ShadowMountPlus and a compatible ELF loader
+listening on TCP port 9021. Garlic SaveMgr is included; no separate payload
+download is needed.
+
+1. Download `PPSA99137.zip` from the
+   [01.000.010 release](https://github.com/earthonion/garlic-save-companion/releases/tag/01.000.010).
+2. Extract the ZIP and copy its `PPSA99137` folder into `/data/homebrew/` on
+   the PS5, so the executable is `/data/homebrew/PPSA99137/eboot.bin`.
+3. Open **Garlic Save Companion**. It sends the bundled Garlic SaveMgr payload
+   to the local ELF loader, then uses Garlic's local API.
+4. Connect a USB drive for backups and restores. **Square** switches between
+   console and USB titles; **LB/RB** switches accounts.
+
+Importing can replace save data. Select the intended account and save, and read
+the overwrite confirmation before proceeding. The app does not offer cloud
+backup actions.
+
+The remainder of this document describes the application and the UI kit it is
+built on. The kit's original gallery is not part of this app's interface.
+
+<!-- BEGIN:counts -->
+**21 reusable designs** &middot; **30 themes** &middot; **99 components**
+<!-- END:counts -->
+
+[Kit reference](docs/KIT.md) &middot; [For AI agents](AGENTS.md)
 
 ## Why this exists
 
@@ -204,14 +224,16 @@ import. Landscape images up to 4096 pixels per axis are decoded and downsampled
 to at most 1024 pixels on the longest side; 16:9 frames crop without stretching.
 The selected account filters system saves; **LB/RB** also moves through the
 import account picker. Only missing artwork from both sources uses the garlic
-placeholder. Garlic's payload and its API are unchanged.
+placeholder. The app uses Garlic's existing REST endpoints; the bundled
+official payload supplies its own network initialization.
 
 The launcher icon and in-app branding use the supplied
 [Garlic Saves SVG](https://garlicsaves.com/static/favicon.svg). The source is
 preserved in `assets/branding/favicon.svg`; the rendered RGBA image is used for
 `sce_sys/icon0.png`, the loading screen, the header and save placeholders.
 
-On startup, the app checks `127.0.0.1:8082`. If Garlic is not running, it sends
+On startup, the app initializes PS5 networking and its pool, then checks
+`127.0.0.1:8082`. If Garlic is not running, it sends
 `strings/payloads/garlic-savemgr.elf` to `127.0.0.1:9021`; start a compatible
 ELF loader on that port first. Loader delivery has bounded retries while the API
 is unavailable, and stops after one accepted payload or if Garlic becomes
@@ -228,10 +250,11 @@ not stop the Garlic service.
 
 `src/concepts/garlic.cpp` is the application UI. `src/garlic/` contains its
 bounded JSON parser, loopback HTTP client, Garlic protocol models, serialized
-API worker and separate metadata worker. The bundled payload is an unmodified build of
-[earthonion/garlic-savemgr](https://git.etawen.dev/earthonion/garlic-savemgr),
-source revision `7d0dc57cf5fb5b72a31059414f0dea3ae6866b9d`, with SHA-256
-`15e4a9099e0e9b1d68644aa0ed25614bca891bad90266d643af34fcfe56cb714`.
+API worker and separate metadata worker. The bundled payload is the unmodified
+official **v2.0.2** GitHub release of
+[earthonion/garlic-savemgr](https://github.com/earthonion/garlic-savemgr/releases/tag/v2.0.2),
+source revision `59abc82f7d4ad132e8b2c9e52f200c1e826f823a`, with SHA-256
+`b1d8c2b4f8f3f97273a774e4efeda32273ede6217de1be171c816224b98ac277`.
 
 The rest of this document describes the underlying UI kit and its original
 gallery. The gallery's hardware results do not validate this application.
