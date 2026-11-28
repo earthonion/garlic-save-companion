@@ -10,10 +10,60 @@
 
 #include <pthread.h>
 
+#if !defined(__linux__)
+extern "C" int sceNetInit(void);
+extern "C" int sceNetPoolCreate(const char *name, int size, int flags);
+extern "C" int sceNetPoolDestroy(int pool_id);
+#endif
+
 namespace garlic
 {
 namespace
 {
+
+#if !defined(__linux__)
+std::once_flag network_once;
+int network_pool = -1;
+int network_init_result = 0;
+#endif
+
+bool initialize_network(std::string *error)
+{
+#if defined(__linux__)
+    (void)error;
+    return true;
+#else
+    std::call_once(network_once,
+                   []
+                   {
+                       network_init_result = sceNetInit();
+                       if (network_init_result == 0)
+                           network_pool = sceNetPoolCreate("garlic_ui_net", 128 * 1024, 0);
+                   });
+    if (network_init_result != 0)
+    {
+        *error = "sceNetInit failed with error " + std::to_string(network_init_result);
+        return false;
+    }
+    if (network_pool < 0)
+    {
+        *error = "sceNetPoolCreate failed with error " + std::to_string(network_pool);
+        return false;
+    }
+    return true;
+#endif
+}
+
+void shutdown_network()
+{
+#if !defined(__linux__)
+    if (network_pool >= 0)
+    {
+        (void)sceNetPoolDestroy(network_pool);
+        network_pool = -1;
+    }
+#endif
+}
 
 constexpr const char *kPayloadPath = "/app0/strings/payloads/garlic-savemgr.elf";
 
@@ -126,6 +176,7 @@ void Worker::stop()
         pthread_join(metadata_thread_, nullptr);
     joined_ = true;
     metadata_joined_ = true;
+    shutdown_network();
 }
 
 void Worker::run()
@@ -235,6 +286,10 @@ Result Worker::execute(const Job &job)
 
 Result Worker::startup()
 {
+    std::string network_error;
+    if (!initialize_network(&network_error))
+        return failure(JobType::startup, network_error);
+    hui::sys::log("[Garlic] startup: network initialized");
     const auto now = [this] { return hooks_.now ? hooks_.now() : hui::sys::monotonic_us(); };
     const auto pause = [this](std::int64_t duration)
     {

@@ -5,7 +5,9 @@
 #include "garlic/metadata.hpp"
 
 #include <algorithm>
+#include <cerrno>
 #include <cstdio>
+#include <cstring>
 
 #if !defined(__linux__)
 #include <arpa/inet.h>
@@ -39,7 +41,7 @@ bool connect_socket(int port, Socket *out, std::string *error)
     out->fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (out->fd < 0)
     {
-        *error = "Could not create the metadata socket";
+        *error = std::string("Could not create the metadata socket: ") + std::strerror(errno);
         return false;
     }
     sockaddr_in address{};
@@ -48,7 +50,7 @@ bool connect_socket(int port, Socket *out, std::string *error)
     address.sin_addr.s_addr = htonl(0x7F000001);
     if (connect(out->fd, reinterpret_cast<sockaddr *>(&address), sizeof(address)) < 0)
     {
-        *error = "Could not connect to the metadata service";
+        *error = std::string("Could not connect to the metadata service: ") + std::strerror(errno);
         return false;
     }
     timeval timeout{};

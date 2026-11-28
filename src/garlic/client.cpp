@@ -6,6 +6,7 @@
 
 #include "garlic/protocol.hpp"
 
+#include <cerrno>
 #include <cctype>
 #include <cstdio>
 #include <cstring>
@@ -40,7 +41,7 @@ int connect_loopback(int port, std::string *error, int timeout_seconds)
     const int fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
     if (fd < 0)
     {
-        *error = "Could not create a loopback socket";
+        *error = std::string("Could not create a loopback socket: ") + std::strerror(errno);
         return -1;
     }
     sockaddr_in address{};
@@ -50,7 +51,8 @@ int connect_loopback(int port, std::string *error, int timeout_seconds)
     if (connect(fd, reinterpret_cast<sockaddr *>(&address), sizeof(address)) < 0)
     {
         close(fd);
-        *error = "Could not connect to 127.0.0.1:" + std::to_string(port);
+        *error = "Could not connect to 127.0.0.1:" + std::to_string(port) + ": " +
+                 std::string(std::strerror(errno));
         return -1;
     }
     timeval timeout{};
@@ -67,9 +69,12 @@ bool send_all(int fd, const std::uint8_t *data, std::size_t size, std::string *e
     while (sent < size)
     {
         const ssize_t result = send(fd, data + sent, size - sent, MSG_NOSIGNAL);
+        if (result < 0 && errno == EINTR)
+            continue;
         if (result <= 0)
         {
-            *error = "The loopback connection closed during send";
+            *error = result < 0 ? std::string("The loopback send failed: ") + std::strerror(errno)
+                                : "The loopback connection closed during send";
             return false;
         }
         sent += static_cast<std::size_t>(result);
@@ -219,7 +224,12 @@ bool send_payload(const std::vector<std::uint8_t> &data, std::string *error)
         close(fd);
         return false;
     }
-    (void)shutdown(fd, SHUT_WR);
+    if (shutdown(fd, SHUT_WR) != 0)
+    {
+        *error = std::string("The payload write shutdown failed: ") + std::strerror(errno);
+        close(fd);
+        return false;
+    }
     close(fd);
     return true;
 #endif
